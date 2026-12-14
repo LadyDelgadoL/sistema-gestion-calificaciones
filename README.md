@@ -5,7 +5,7 @@
 ## Probar la aplicación
 
 1. Descarga el [Excel de prueba](Pagina_web/prueba.xlsx) con 12 estudiantes ficticios o completa la [plantilla vacía](Pagina_web/plantilla.xlsx).
-2. En **Importar**, escribe la materia, el curso o paralelo y el parcial. Selecciona el archivo y pulsa **Analizar archivo**.
+2. En **Importar**, escribe la materia, el curso o paralelo y el parcial. Selecciona el archivo y pulsa **Cargar archivo**.
 3. En **Resumen**, consulta las recomendaciones por componente y los promedios extremos. En **Estudiantes**, pulsa un nombre para ver su ficha. Abre **¿Cómo se eligen las recomendaciones?** para consultar las reglas.
 4. En **Estadísticas**, pulsa una barra individual para ir a la ficha correspondiente.
 

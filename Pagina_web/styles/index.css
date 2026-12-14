@@ -63,6 +63,26 @@ nav a,
     padding-left: 10px;
 }
 
+.logo:hover {
+    text-decoration: none;
+}
+
+.logo i {
+    position: relative;
+}
+
+.logo .birrete {
+    position: absolute;
+    top: -13px;
+    right: -7px;
+    width: 30px;
+    height: 22px;
+    transform: rotate(16deg);
+    fill: var(--navy);
+    stroke: white;
+    stroke-width: 1.6;
+}
+
 i,
 em {
     font-style: normal;
@@ -227,13 +247,23 @@ small {
     color: var(--gold);
 }
 .guia .descarga {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     background: var(--gold);
     color: var(--navy);
     font-weight: 800;
-    padding: 14px 20px;
+    padding: 9px 16px;
     margin-top: 12px;
 }
+.descarga svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--navy);
+    stroke-width: 2.5;
+    fill: none;
+}
+
 .descarga:hover {
     background: #ffdb80;
 }
@@ -287,7 +317,7 @@ a.panel:hover {
     border-color: var(--blue);
 }
 
-.panel svg {
+.cuatro > a.panel > svg {
     width: 40px;
     height: 40px;
     padding: 9px;
@@ -295,7 +325,7 @@ a.panel:hover {
     color: var(--blue);
 }
 
-.cuatro a:nth-child(even) svg {
+.cuatro > a.panel:nth-child(even) > svg {
     background: #fff1cc;
     color: #865800;
 }
@@ -429,6 +459,71 @@ th {
     min-width: 164px;
 }
 
+#aviso-carga {
+    border: none;
+    padding: 28px 36px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.aviso {
+    width: min(450px, 92vw);
+    border: 0;
+    border-top: 5px solid var(--blue);
+    padding: 26px;
+    color: var(--navy);
+}
+
+.aviso form {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#error-carga {
+    border-top-color: #b42318;
+}
+
+#error:not(:empty) {
+    margin-top: 14px;
+}
+
+#aviso-carga::backdrop,
+.aviso::backdrop {
+    background: rgb(23 32 77 / 40%);
+}
+
+#aviso-carga span {
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 12px;
+}
+
+#aviso-carga:not(.listo) span {
+    border: 3px solid var(--line);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+}
+
+#aviso-carga.listo span::before {
+    content: "✓";
+    color: #08755d;
+    font: bold 32px/1 sans-serif;
+}
+
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #aviso-carga:not(.listo) span {
+        animation: none;
+    }
+}
+
 #archivos {
     margin-top: 24px;
 }
@@ -540,6 +635,77 @@ th {
 
 .foto input {
     padding: 0;
+}
+
+#lista-archivos {
+    --alto-fila: 80px;
+    max-height: calc(5 * var(--alto-fila));
+    overflow-y: auto;
+    margin-top: 12px;
+}
+
+.archivo-cargado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--alto-fila);
+    border-bottom: 1px solid var(--line);
+}
+
+.archivo-cargado span {
+    display: block;
+    font-size: 14px;
+}
+
+.archivo-cargado button {
+    flex: none;
+    margin-left: auto;
+}
+
+@media (max-width: 580px) {
+    #lista-archivos {
+        --alto-fila: 140px;
+    }
+    .archivo-cargado {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 0;
+    }
+}
+
+#dato-grafico {
+    position: fixed;
+    z-index: 10;
+    max-width: min(300px, 90vw);
+    padding: 9px 14px;
+    color: white;
+    background: var(--navy);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+[data-grafico]:hover,
+[data-grafico]:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.hist {
+    border-left: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    padding: 0 5px;
+}
+
+.eje-x,
+.eje-y {
+    display: block;
+    font-size: 14px;
+}
+
+.eje-x {
+    text-align: center;
+    margin-bottom: 12px;
 }
 
 .anillo {

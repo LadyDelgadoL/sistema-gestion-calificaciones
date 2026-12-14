@@ -7,9 +7,17 @@
 
     <body>
         <aside>
-            <a class="logo" href="#inicio"
-                ><i>U</i><span>Grade<em>U</em></span></a
-            >
+            <a class="logo" href="#inicio" aria-label="GradeU, inicio">
+                <i aria-hidden="true">
+                    U
+                    <svg class="birrete" viewBox="0 0 36 26">
+                        <path d="M8 10v8q9 6 18 0v-8Z" />
+                        <path d="M1 8 17 1l16 7-16 7Z" />
+                        <path d="M17 8h14v10m-1 5 1-5 2 5" stroke="var(--gold)" fill="none" />
+                    </svg>
+                </i>
+                <span>Grade<em>U</em></span>
+            </a>
             <nav>
                 <a href="#inicio"
                     ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -21,17 +29,17 @@
                         <path d="M12 16V3M6 9L12 3L18 9M3 15V21H21V15" /></svg
                     >Importar</a
                 >
+                <a href="#resumen"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z" /></svg
+                    >Resumen</a
+                >
                 <a href="#estudiantes"
                     ><svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                             d="M3 21V19A6 6 0 0 1 15 19V21M13 7A4 4 0 1 1 5 7A4 4 0 1 1 13 7M17 4Q23 7 17 11M18 14Q22 15 21 21"
                         /></svg
                     >Estudiantes</a
-                >
-                <a href="#resumen"
-                    ><svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z" /></svg
-                    >Resumen</a
                 >
                 <a href="#estadisticas"
                     ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -65,11 +73,14 @@
                         <p>
                             Descarga el Excel de prueba con notas ficticias. En
                             <a href="#importar">Importar</a>, completa la materia, el curso y el
-                            parcial. Selecciona el archivo y pulsa <b>Analizar archivo</b>.
+                            parcial. Selecciona el archivo y pulsa <b>Cargar archivo</b>.
                         </p>
-                        <a class="descarga" href="prueba.xlsx" download
-                            >↓ Descargar Excel de prueba</a
-                        >
+                        <a class="descarga" href="prueba.xlsx" download>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3v12m-6-6 6 6 6-6M4 16v5h16v-5" />
+                            </svg>
+                            Descargar Excel de prueba
+                        </a>
                     </article>
                 </div>
                 <h2>¿Qué puedes hacer?</h2>
@@ -124,9 +135,7 @@
                                     required
                                     maxlength="80"
                                     placeholder="Ej. Matemáticas"
-                                    list="materias"
                             /></label>
-                            <datalist id="materias"></datalist>
                             <label
                                 >Curso / paralelo<input
                                     id="curso"
@@ -149,7 +158,7 @@
                                 accept=".xlsx"
                                 required
                         /></label>
-                        <button>Analizar archivo →</button>
+                        <button type="submit">Cargar archivo →</button>
                         <p id="error" role="alert"></p>
                     </form>
                     <article class="panel guia">
@@ -160,9 +169,12 @@
                             <li>Escribe un nombre por fila y completa las tres notas de 0 a 10.</li>
                             <li>Guarda el archivo en formato .xlsx y selecciónalo aquí.</li>
                         </ol>
-                        <a class="descarga" href="plantilla.xlsx" download
-                            >↓ Descargar plantilla Excel</a
-                        >
+                        <a class="descarga" href="plantilla.xlsx" download>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3v12m-6-6 6 6 6-6M4 16v5h16v-5" />
+                            </svg>
+                            Descargar plantilla Excel
+                        </a>
                     </article>
                 </div>
                 <p>Los datos se procesan en esta pestaña. Se borran al recargar o cerrar.</p>
@@ -185,6 +197,26 @@
             <div id="cursos"></div>
             <section id="vista"></section>
         </main>
+        <dialog id="aviso-carga" aria-labelledby="mensaje-carga">
+            <span aria-hidden="true"></span>
+            <b id="mensaje-carga" role="status"></b>
+        </dialog>
+        <dialog id="confirmar-reemplazo" class="aviso" aria-labelledby="titulo-reemplazo">
+            <h2 id="titulo-reemplazo">Ya hay datos para esta materia, paralelo y parcial.</h2>
+            <p id="grupo-reemplazo"></p>
+            <p>¿Deseas reemplazarlos? Se sustituirán las notas y se quitarán las fotos de este grupo.</p>
+            <form method="dialog">
+                <button value="cancelar" class="simple" autofocus>Cancelar</button>
+                <button value="reemplazar">Reemplazar</button>
+            </form>
+        </dialog>
+        <dialog id="error-carga" class="aviso" aria-labelledby="titulo-error">
+            <h2 id="titulo-error">No ha sido posible cargar tu archivo. Revísalo.</h2>
+            <form method="dialog">
+                <button autofocus>Entendido</button>
+            </form>
+        </dialog>
+        <div id="dato-grafico" role="tooltip" hidden></div>
         <script src="../js/xlsx.full.min.js"></script>
         <script src="../js/notas.js"></script>
         <script src="../js/interfaz.js"></script>

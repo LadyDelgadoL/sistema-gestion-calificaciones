@@ -17,7 +17,8 @@ function barras(etiquetas, valores) {
     .map((etiqueta, indice) => {
       const valor = valores[indice]
       return `
-     <div class="barra">
+     <div class="barra" tabindex="0" role="img" data-grafico
+          aria-label="${escapar(etiqueta).replaceAll('"', '&quot;')} · ${numero(valor)} de 10">
        <span>${escapar(etiqueta)}</span>
        <b>${numero(valor)}</b>
        <div><div style="width:${valor * 10}%"></div></div>

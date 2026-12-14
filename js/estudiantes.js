@@ -27,7 +27,7 @@ function tablaEstudiantes(visibles, total) {
     const celdas = e.puntos.map((nota) => `<td>${numero(nota)}</td>`)
     return `
       <tr>
-        <td>${e.fila}</td>
+        <td>${e.numero}</td>
         <td>${avatar(e)}${enlace(e)}</td>
         ${celdas.join('')}
         <td><b class="${estado(e.promedio)}">${numero(e.promedio)}</b></td>
@@ -39,7 +39,7 @@ function tablaEstudiantes(visibles, total) {
       <table>
         <thead>
           <tr>
-            <th>Fila</th>
+            <th aria-label="Número de estudiante">#</th>
             <th>Estudiante</th>
             <th>Práctica</th>
             <th>Formativa</th>
@@ -119,7 +119,7 @@ function estudiantes(notas, medias, fila) {
     $('ficha').hidden = !e
     if (!e) return
     $('ficha').innerHTML =
-      `${avatar(e)}<h2>${escapar(e.nombre)}</h2>Fila ${e.fila} · <b class="${estado(e.promedio)}">${e.promedio < APROBACION ? 'Bajo el mínimo de ' + APROBACION : 'Aprobado'}</b>
+      `${avatar(e)}<h2>${escapar(e.nombre)}</h2>#${e.numero} · <b class="${estado(e.promedio)}">${e.promedio < APROBACION ? 'Bajo el mínimo de ' + APROBACION : 'Aprobado'}</b>
       <label class="foto">${e.foto ? 'Cambiar' : 'Agregar'} foto<input id="foto" type="file" accept="image/png,image/jpeg,image/webp">
         </label>
       ${e.foto ? '<button class="simple" id="quitar">Quitar foto</button>' : ''}

@@ -1,8 +1,13 @@
 function indicadoresCurso(notas, mejores, pasan, porcentaje) {
+  const pendientes = notas.length - pasan
   const indicadores = [
     ['Promedio general', numero(media(notas.map((e) => e.promedio))), 'sobre 10'],
     ['Aprobación', porcentaje + '%', pasan + ' de ' + notas.length + ' estudiantes'],
-    ['Necesitan atención', notas.length - pasan, 'promedio inferior a ' + APROBACION],
+    [
+      'Necesitan atención',
+      pendientes,
+      `estudiante${pendientes === 1 ? '' : 's'} con promedio inferior a ${APROBACION}`,
+    ],
     ['Promedio más alto', numero(mejores[0].promedio), mejores.map(enlace).join(', ')],
   ]
   return indicadores
@@ -27,8 +32,9 @@ function componentesCurso(notas, medias) {
       return `
      <div class="bloque ${color}">
        <b>${nivel(promedio)}</b>
-       <h3>${area} · ${numero(promedio)}</h3>
-       <p>${cantidad} de ${notas.length} por debajo de ${APROBACION}.</p>
+       <h3>${area}</h3>
+       <p>Promedio del curso: <b>${numero(promedio)} / 10</b></p>
+       <p>${cantidad} de ${notas.length} ${notas.length === 1 ? 'estudiante' : 'estudiantes'} con nota inferior a ${APROBACION}.</p>
        ${sugerenciaCurso(area, promedio, cantidad)}
      </div>`
     })
@@ -74,7 +80,6 @@ function resumen(notas, ranking, medias, pasan, porcentaje) {
    <div class="cuatro">${indicadoresCurso(notas, mejores, pasan, porcentaje)}</div>
    <article class="panel">
      <h2>Recomendaciones del curso por componente</h2>
-     ${criterios()}
      <div class="tres">${componentesCurso(notas, medias)}</div>
    </article>
    <div class="grid">

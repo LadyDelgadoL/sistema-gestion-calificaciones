@@ -7,6 +7,28 @@ const normalizar = (texto) =>
     .toLowerCase()
 const media = (valores) => valores.reduce((s, n) => s + n, 0) / valores.length
 
+function validarCampos(filas, indices) {
+  const tramos = []
+  filas.forEach((fila, i) => {
+    const vacia = (valor) => valor == null || String(valor).trim() === ''
+    if (!fila.some((valor) => !vacia(valor))) return
+    if (!indices.some((columna) => vacia(fila[columna]))) return
+
+    const numero = i + 2
+    const ultimo = tramos.at(-1)
+    if (ultimo && ultimo.fin + 1 === numero) ultimo.fin = numero
+    else tramos.push({ inicio: numero, fin: numero })
+  })
+
+  if (tramos.length) {
+    const ubicaciones = tramos.map(({ inicio, fin }) =>
+      inicio === fin ? 'la fila ' + inicio : 'las filas ' + inicio + ' a ' + fin,
+    )
+    const lista = new Intl.ListFormat('es').format(ubicaciones)
+    throw Error('Campos incompletos en ' + lista + '. Revisa el nombre y las tres notas.')
+  }
+}
+
 function leerNotas(buffer) {
   const libro = XLSX.read(buffer, { sheets: 0, cellDates: true, sheetRows: 5002 })
   const hoja = libro.Sheets[libro.SheetNames[0]]
@@ -23,6 +45,7 @@ function leerNotas(buffer) {
       throw Error('Revisa la columna «' + nombre + '» en la fila 1. Debe aparecer una vez.')
     return i
   })
+  validarCampos(filas, indices)
   const notas = []
   filas.forEach((fila, i) => {
     if (!fila.some((v) => v != null && String(v).trim())) return
@@ -40,7 +63,13 @@ function leerNotas(buffer) {
         )
       return n
     })
-    notas.push({ nombre: nombre.trim(), fila: i + 2, puntos, promedio: media(puntos) })
+    notas.push({
+      numero: notas.length + 1,
+      nombre: nombre.trim(),
+      fila: i + 2,
+      puntos,
+      promedio: media(puntos),
+    })
   })
   if (!notas.length) throw Error('Agrega estudiantes debajo de los encabezados.')
   return notas
