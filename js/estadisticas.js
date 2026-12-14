@@ -1,184 +1,108 @@
-const btnCargar = document.getElementById("btn-cargar-excel");
-const btnLimpiar = document.getElementById("btn-limpiar");
-const contenedorGraficos = document.getElementById("contenedorGraficos");
-const bienvenida = document.querySelector(".text-muted");
+function histograma(ranking) {
+  // Cada intervalo incluye su límite inferior. El último incluye también el 10.
+  const intervalos = Array(10).fill(0)
+  for (const estudiante of ranking) {
+    const indice = Math.min(9, Math.floor(estudiante.promedio))
+    intervalos[indice]++
+  }
 
-let charts = [];
+  const maximo = Math.max(...intervalos)
+  const columnas = intervalos.map((cantidad, indice) => {
+    const rango = indice === 9 ? 'De 9 a 10' : `De ${indice} a menos de ${indice + 1}`
+    const altura = (125 * cantidad) / maximo
+    return `
+      <div tabindex="0" role="img" data-grafico
+           aria-label="${rango} · ${cantidad} ${cantidad === 1 ? 'estudiante' : 'estudiantes'}">
+        <b>${cantidad}</b>
+        <div style="height:${altura}px"></div>
+        ${indice}
+      </div>`
+  })
 
-function destruirGraficosAnteriores() {
-    charts.forEach(chart => chart.destroy());
-    charts = [];
+  return `
+    <b class="eje-y">Número de estudiantes</b>
+    <div class="hist">${columnas.join('')}</div>
+    <b class="eje-x">Promedio del estudiante (sobre 10)</b>
+    Cada barra empieza en la nota indicada y termina antes de la siguiente. La última incluye el 10.`
 }
 
-function procesarDatos(estudiantes) {
-    destruirGraficosAnteriores();
+function graficoIndividual(ranking) {
+  const columnas = ranking.map((estudiante) => {
+    const nombre = escapar(estudiante.nombre).replaceAll('"', '&quot;')
+    return `
+      <a data-grafico class="${estado(estudiante.promedio)}"
+         href="#detalle/${estudiante.fila}"
+         style="height:${estudiante.promedio * 10}%"
+         aria-label="${nombre} · ${numero(estudiante.promedio)}"></a>`
+  })
 
-    let totalGF = 0, totalGP = 0, totalEX = 0;
-
-    estudiantes.forEach(est => {
-        totalGF += est["Gestión Formativa"] || 0;
-        totalGP += est["Gestión Práctica"] || 0;
-        totalEX += est["Examen"] || 0;
-    });
-
-    const promedioGF = totalGF / estudiantes.length;
-    const promedioGP = totalGP / estudiantes.length;
-    const promedioEX = totalEX / estudiantes.length;
-
-    const nombres = estudiantes.map(e => e["Nombres y Apellidos"]);
-    const promedios = estudiantes.map(e => e["Promedio"]);
-
-    // Contenedor de gráficos
-    contenedorGraficos.style.display = "block";
-
-    if (bienvenida) bienvenida.style.display = "none";
-
-    // Gráfico: Promedios por estudiante
-    charts.push(new Chart(document.getElementById("graficoEstudiantes"), {
-        type: 'bar',
-        data: {
-            labels: nombres,
-            datasets: [{
-                label: 'Promedio',
-                data: promedios,
-                backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                borderColor: 'rgba(54, 162, 235, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { beginAtZero: true, max: 10 },
-                y: { ticks: { font: { size: 10 } } }
-            },
-            plugins: { legend: { display: false } }
-        }
-    }));
-
-    
-    // Gráfico: Promedio por tipo de nota
-    charts.push(new Chart(document.getElementById("graficoTipos"), {
-        type: 'pie',
-        data: {
-            labels: ["Gestión Formativa", "Gestión Práctica", "Examen"],
-            datasets: [{
-                data: [promedioGF, promedioGP, promedioEX],
-                backgroundColor: [
-                    'rgba(255, 99, 132, 0.6)',
-                    'rgba(255, 206, 86, 0.6)',
-                    'rgba(75, 192, 192, 0.6)'
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
-    }));
-
-    // Gráfico: Top 5 mejores estudiantes
-    const top5 = [...estudiantes].sort((a, b) => b["Promedio"] - a["Promedio"]).slice(0, 5);
-    charts.push(new Chart(document.getElementById("graficoTop5"), {
-        type: 'bar',
-        data: {
-            labels: top5.map(e => e["Nombres y Apellidos"]),
-            datasets: [{
-                label: "Promedio",
-                data: top5.map(e => e["Promedio"]),
-                backgroundColor: 'rgba(75, 192, 192, 0.7)',
-                borderColor: 'rgba(75, 192, 192, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { x: { beginAtZero: true, max: 10 } }
-        }
-    }));
-
-    // Gráfico: Aprobados vs Reprobados
-    let aprobados = 0;
-    promedios.forEach(p => {
-        if (p >= 7) aprobados++;
-    });
-    const reprobados = promedios.length - aprobados;
-
-    charts.push(new Chart(document.getElementById("graficoAprobados"), {
-        type: 'doughnut',
-        data: {
-            labels: ['Aprobados', 'Reprobados'],
-            datasets: [{
-                data: [aprobados, reprobados],
-                backgroundColor: [
-                    'rgba(54, 162, 235, 0.7)',
-                    'rgba(255, 99, 132, 0.7)'
-                ],
-                borderColor: [
-                    'rgba(54, 162, 235, 1)',
-                    'rgba(255, 99, 132, 1)'
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
-    }));
+  return `
+    <b class="ok">● Aprobado</b>
+    <b class="bajo">● Bajo ${APROBACION}</b> · Línea de aprobación en ${APROBACION}
+    <p id="valor">Selecciona una barra para ver la ficha.</p>
+    <div class="scroll">
+      <div class="individuales">${columnas.join('')}</div>
+    </div>`
 }
 
-btnCargar.addEventListener("click", () => {
-    const materia = document.getElementById("materia").value;
-    const parcial = document.getElementById("parcial").value;
+function estadisticas(ranking, medias, pasan, porcentaje) {
+  const mejores = ranking.slice(0, 5)
+  const nombres = mejores.map((e) => e.nombre)
+  const promedios = mejores.map((e) => e.promedio)
+  const total = ranking.length
+  const noPasan = total - pasan
+  const aprobados = `${pasan} ${pasan === 1 ? 'estudiante aprobó' : 'estudiantes aprobaron'}`
+  const pendientes = `${noPasan} ${noPasan === 1 ? 'estudiante obtuvo' : 'estudiantes obtuvieron'} un promedio inferior a ${APROBACION}`
+  const aprobacion = `
+    <div class="anillo" style="--valor:${porcentaje}%" tabindex="0" role="img" data-grafico
+         aria-label="${porcentaje}% de aprobación · ${pasan} con promedio de ${APROBACION} o más · ${noPasan} con promedio inferior a ${APROBACION}">
+      <strong>${porcentaje}%</strong>
+    </div>
+    <p><b class="ok">●</b> ${aprobados} con un promedio de ${APROBACION} o más.</p>
+    <p><b class="bajo">●</b> ${pendientes}.</p>`
 
-    if (!materia || !parcial) {
-        alert("Seleccione una materia y un parcial");
-        return;
-    }
+  return `
+    <div class="grid">
+      ${panel('Aprobados', aprobacion)}
+      ${panel('Distribución de promedios', histograma(ranking))}
+      ${panel('Promedio por componente', barras(areas, medias) + 'Escala de 0 a 10')}
+      ${panel('Mejores promedios', barras(nombres, promedios))}
+    </div>
+    ${panel('Promedios individuales', graficoIndividual(ranking))}`
+}
 
-    // Ajusta aquí según tu estructura de carpetas y nombres de archivo
-    const rutaExcel = `excel/${materia}/${parcial} parcial_${materia.toLowerCase()}.xlsx`;
+// El cuadro flotante queda fuera del área desplazable de las barras.
+function activarDatosGraficos(vista) {
+  const cuadro = $('dato-grafico')
 
-    console.log("Intentando cargar:", rutaExcel);
+  function mostrarDato(event) {
+    const grafico = event.target.closest('[data-grafico]')
+    cuadro.hidden = !grafico
+    if (!grafico) return
 
-    fetch(rutaExcel)
-        .then((res) => {
-            if (!res.ok) throw new Error("Archivo no encontrado");
-            return res.arrayBuffer();
-        })
-        .then((buffer) => {
-            const workbook = XLSX.read(buffer, { type: "buffer" });
-            const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            const datos = XLSX.utils.sheet_to_json(sheet);
-            procesarDatos(datos);
-        })
-        .catch((error) => {
-            console.error("Error al cargar el Excel:", error);
-            alert("No se pudo cargar el archivo Excel.");
-        });
-});
+    cuadro.textContent = grafico.getAttribute('aria-label')
+    if (grafico.matches('.individuales a')) $('valor').textContent = cuadro.textContent
 
-btnLimpiar.addEventListener("click", () => {
-    location.reload();
-});
+    const teclado = event.type === 'focusin'
+    const rect = grafico.getBoundingClientRect()
+    const x = teclado ? rect.left : event.clientX
+    const y = teclado ? rect.top : event.clientY
+    const izquierda = Math.min(x + 12, window.innerWidth - cuadro.offsetWidth - 8)
+    const arriba = y - cuadro.offsetHeight - 12
+    cuadro.style.left = Math.max(8, izquierda) + 'px'
+    cuadro.style.top = (arriba < 0 ? y + 14 : arriba) + 'px'
+  }
 
-// Resaltado dinámico del menú
-document.addEventListener('DOMContentLoaded', function () {
-    const currentPage = location.pathname.split('/').pop();
-    const menuLinks = document.querySelectorAll('.nav-link');
+  function ocultarDato() {
+    cuadro.hidden = true
+  }
 
-    menuLinks.forEach(link => {
-        const linkPage = link.getAttribute('href');
-        if (linkPage === currentPage) {
-            link.classList.add('active');
-        } else {
-            link.classList.remove('active');
-        }
-    });
-});
+  vista.addEventListener('pointermove', mostrarDato)
+  vista.addEventListener('pointerleave', ocultarDato)
+  vista.addEventListener('focusin', mostrarDato)
+  vista.addEventListener('focusout', ocultarDato)
+  window.addEventListener('scroll', ocultarDato, true)
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') ocultarDato()
+  })
+}
